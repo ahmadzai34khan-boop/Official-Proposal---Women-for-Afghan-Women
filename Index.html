@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WAW - Official Certificate Verification</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<style>
+/* --- Security Lock Layer (English Version) --- */
+#lock-screen {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: #1a5f4c; 
+    display: flex; justify-content: center; align-items: center;
+    z-index: 10001;
+}
+.lock-box {
+    background: #fff; padding: 40px; border-radius: 12px;
+    text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    width: 340px; border-bottom: 5px solid #9a804a;
+}
+.lock-box img { width: 80px; margin-bottom: 15px; }
+.lock-box h2 { color: #1a2a44; font-size: 20px; margin-bottom: 10px; font-family: sans-serif; }
+.lock-box p { font-size: 14px; color: #666; margin-bottom: 15px; font-family: sans-serif; }
+.lock-box input {
+    width: 100%; padding: 12px; margin-bottom: 15px;
+    border: 1px solid #ddd; border-radius: 5px; text-align: center; font-size: 16px;
+    outline: none;
+}
+.lock-box button {
+    width: 100%; padding: 12px; background: #1a5f4c; color: #fff;
+    border: none; border-radius: 5px; cursor: pointer; font-weight: bold; font-size: 15px;
+}
+#error-msg { color: #d32f2f; font-size: 13px; margin-top: 10px; display: none; font-weight: bold; font-family: sans-serif; }
+
+/* Hide main content initially */
+#main-content { display: none; }
+
+/* همان سبک‌ها بدون تغییر */
+:root { --dark-blue: #1a2a44; --gold-border: #9a804a; --waw-green: #1a5f4c; }
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+body { background-color: var(--waw-green); min-height: 100vh; overflow-x: hidden; }
+.bg-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(rgba(0,0,0,0.3), rgba(26, 95, 76, 0.85)), url('https://i.ibb.co/S7WJVS8J/1000054463.jpg'); background-size: cover; background-position: center; z-index: -1; }
+.header-social { background: #fff; padding: 8px 25px; display: flex; justify-content: flex-end; gap: 20px; }
+.header-social a { color: var(--waw-green); font-size: 18px; text-decoration: none; }
+.navbar { background: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+.menu-icon { font-size: 28px; color: var(--waw-green); cursor: pointer; }
+.donate-btn { background: #e91e63; color: #fff; padding: 10px 22px; border-radius: 4px; text-decoration: none; font-weight: bold; font-size: 14px; }
+.sidebar { position: fixed; top: 0; right: -300px; width: 280px; height: 100%; background: #fff; transition: 0.4s ease; z-index: 1000; padding: 25px; }
+.sidebar.active { right: 0; }
+.sidebar-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: none; z-index: 999; }
+.sidebar a { display: block; padding: 15px 0; color: #333; text-decoration: none; font-weight: bold; border-bottom: 1px solid #eee; }
+.hero { padding: 40px 25px; color: #fff; text-align: left; direction: ltr; }
+.hero h1 { font-size: 40px; line-height: 1.1; font-weight: 300; margin-bottom: 10px; }
+.hero h1 b { font-weight: 800; color: #fff; border-right: 3px solid #fff; padding-right: 5px; animation: blink 0.7s infinite; }
+@keyframes blink { 50% { border-color: transparent; } }
+.cert-wrapper { display: flex; justify-content: center; padding: 20px; perspective: 1000px; direction: ltr; }
+.cert-container { width: 100%; max-width: 900px; background: #fff; padding: 15px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.5); border-radius: 5px; }
+.border-ornament { border: 2px solid var(--dark-blue); outline: 8px double var(--gold-border); outline-offset: -12px; padding: 40px 20px; position: relative; }
+.photo-frame { position: absolute; top: 20px; left: 20px; width: 90px; height: 110px; border: 1px solid #ddd; overflow: hidden; }
+.photo-frame img { width: 100%; height: 100%; object-fit: cover; }
+.cert-header { text-align: right; margin-bottom: 20px; }
+.logo-top { width: 180px; height: auto; }
+.main-content { text-align: center; margin: 30px 0; }
+.cert-title { font-size: 45px; color: var(--dark-blue); margin: 0; font-family: 'Times New Roman', serif; }
+.sub-title { font-size: 16px; letter-spacing: 4px; color: var(--gold-border); font-weight: bold; margin-bottom: 15px; }
+.name-line { font-size: 32px; font-weight: bold; font-style: italic; border-bottom: 1px dashed #666; display: inline-block; padding: 5px 20px; margin: 10px 0; color: #222; }
+.course-desc { font-size: 15px; line-height: 1.6; max-width: 85%; margin: auto; color: #444; }
+.bottom-info { display: flex; justify-content: space-between; align-items: center; margin-top: 40px; padding: 0 20px; }
+.supervisor { text-align: center; flex: 1; }
+.sig-name { font-family: 'Brush Script MT', cursive; font-size: 28px; color: #0b57d0; margin-bottom: -10px; transform: rotate(-2deg); }
+.sig-line { width: 140px; height: 2px; background: #0b57d0; margin: 0 auto 5px; }
+.center-logo { flex: 1; text-align: center; }
+.logo-bottom { width: 110px; height: auto; border-radius: 50%; }
+.verify-right { flex: 1; display: flex; justify-content: flex-end; align-items: center; gap: 10px; }
+.verify-text { font-size: 11px; text-align: right; color: #666; }
+.qr-box { width: 65px; height: 65px; border: 1px solid #eee; }
+@media (max-width: 768px) {
+.cert-container { padding: 5px; }
+.border-ornament { padding: 20px 10px; outline-width: 4px; outline-offset: -8px; }
+.cert-title { font-size: 28px; }
+.name-line { font-size: 22px; }
+.logo-top { width: 120px; }
+.photo-frame { width: 60px; height: 75px; top: 10px; left: 10px; }
+.bottom-info { flex-direction: column; gap: 20px; }
+.logo-bottom { width: 80px; }
+}
+</style>
+</head>
+<body>
+
+<div id="lock-screen">
+    <div class="lock-box">
+        <img src="https://i.ibb.co/S7WJVS8J/1000054463.jpg" alt="WAW Logo">
+        <h2>Verification System</h2>
+        <p>Please enter the security code to access the document:</p>
+        <input type="text" id="verify-input" placeholder="WAW-AF-XX-XXXX" onkeypress="if(event.key==='Enter') unlock()">
+        <button onclick="unlock()">Verify & Access</button>
+        <div id="error-msg">Invalid Security Code!</div>
+    </div>
+</div>
+
+<div id="main-content">
+    <div class="bg-overlay"></div>
+    <div class="header-social">
+        <a href="#"><i class="fab fa-linkedin-in"></i></a>
+        <a href="#"><i class="fab fa-facebook-f"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-x-twitter"></i></a>
+    </div>
+    <header class="navbar">
+        <div class="menu-icon" onclick="toggleSidebar(true)">☰</div>
+        <a href="https://womenforafghanwomen.org/donate/" class="donate-btn">Donate</a>
+    </header>
+    <div class="sidebar-overlay" id="s-overlay" onclick="toggleSidebar(false)"></div>
+    <nav class="sidebar" id="sidebar">
+        <a href="#">Home</a>
+        <a href="#">Verification Detail</a>
+        <a href="https://womenforafghanwomen.org/what-we-do/">What We Do</a>
+        <a href="https://womenforafghanwomen.org/contact-us/">Contact</a>
+    </nav>
+    <section class="hero">
+        <h1>A future<br>with <b id="type-box"></b></h1>
+    </section>
+    <div class="cert-wrapper">
+        <div class="cert-container">
+            <div class="border-ornament">
+                <div class="photo-frame">
+                    <img src="https://i.ibb.co/NnZLZW53/profile.jpg" alt="Profile">
+                </div>
+                <div class="cert-header">
+                    <img src="https://i.ibb.co/YBJxgJrW/top-logo.jpg" class="logo-top">
+                    <div style="font-size: 11px; color: #666; margin-top: 5px;">
+                        Date: 2020/02/14<br>
+                        Ref No: WAW/2020/0842
+                    </div>
+                </div>
+                <div class="main-content">
+                    <h1 class="cert-title">Certificate</h1>
+                    <div class="sub-title">OF APPRECIATION</div>
+                    <p style="font-style: italic; color: #666; font-size: 14px;">This is to certify that</p>
+                    <div class="name-line">Wali Ahmadzai</div>
+                    <div class="course-desc">
+                        has successfully completed the <strong>International Computer Driving Licence (ICDL)</strong> 
+                        professional training course with an outstanding grade of <strong>90/100</strong>. 
+                        His commitment to excellence has been instrumental in the mission of 
+                        <strong>Women for Afghan Women (WAW)</strong>.
+                        <br><strong>Role:</strong> Field Officer
+                    </div>
+                </div>
+                <div class="bottom-info">
+                    <div class="supervisor">
+                        <div class="sig-name">John Smith</div>
+                        <div class="sig-line"></div>
+                        <div style="font-weight:bold; font-size: 12px;">External Supervisor</div>
+                        <div style="font-size: 11px;">Mr. John Smith</div>
+                    </div>
+                    <div class="center-logo">
+                        <img src="https://i.ibb.co/chMCxfH3/round-logo.jpg" class="logo-bottom">
+                    </div>
+                    <div class="verify-right">
+                        <div class="verify-text">
+                            Website: www.hermeslearn.com<br>
+                            Email: info@hermeslearn.com
+                        </div>
+                        <div class="qr-box">
+                            <img src="https://api.qrserver.com/v1/create-qr-code/?size=70x70&data=https://hermeslearn.com/verify/ahmadzai" width="100%">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function unlock() {
+    const input = document.getElementById('verify-input').value.trim();
+    if(input === 'WAW-AF-21-0452') {
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('main-content').style.display = 'block';
+        typing(); 
+    } else {
+        document.getElementById('error-msg').style.display = 'block';
+        document.getElementById('verify-input').style.borderColor = '#d32f2f';
+    }
+}
+
+function toggleSidebar(open) {
+    document.getElementById('sidebar').classList.toggle('active', open);
+    document.getElementById('s-overlay').style.display = open ? 'block' : 'none';
+}
+
+const words = ["hope", "freedom", "respect", "possibility"];
+let wI = 0, cI = 0, isD = false;
+function typing() {
+    const full = words[wI];
+    const el = document.getElementById('type-box');
+    if(!el) return;
+    el.textContent = isD ? full.substring(0, cI--) : full.substring(0, cI++);
+    let s = isD ? 100 : 150;
+    if (!isD && cI > full.length) { isD = true; s = 2000; }
+    else if (isD && cI < 0) { isD = false; wI = (wI + 1) % words.length; cI = 0; s = 500; }
+    setTimeout(typing, s);
+}
+</script>
+</body>
+</html>
